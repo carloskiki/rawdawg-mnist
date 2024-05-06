@@ -19,10 +19,6 @@ const TEST_LABEL: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/dataset/t10k-labels.idx1-ubyte"
 );
-// What works
-// - The gradient through softmax is correct
-// - The gradient norm does add up as the gradient is backpropagated without being committed.
-// - The gradient seems to not die out immediately.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut train_reader = BufReader::new(File::open(TRAIN_IMG)?);
@@ -377,7 +373,3 @@ fn binary_cross_entropy_grad<const N: usize>(x: &[f32; N], y: usize) -> [f32; N]
     grad[y] = -1.0 / (x[y].max(1e-15));
     grad
 }
-
-// fn cross_entropy_error<const N: usize>(x: [f32; N], y: [f32; N]) -> f32 {
-//     -x.iter().zip(y.iter()).map(|(a, b)| a * b.ln()).sum::<f32>()
-// }
