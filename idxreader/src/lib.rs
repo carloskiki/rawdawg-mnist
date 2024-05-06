@@ -46,7 +46,7 @@ impl<R: Read> IdxReader<R> {
         self.data_type
     }
 
-    /// Return the size of each item produced by the iterator, in bytes.
+    /// Return the size of each item produced by the `next_in` function, in bytes.
     pub fn item_size(&self) -> usize {
         let data_size = match self.data_type {
             IdxDataType::U8 | IdxDataType::I8 => 1,
@@ -69,7 +69,8 @@ impl<R: Read> IdxReader<R> {
     }
 
     fn file_size(&self) -> u64 {
-        4 + self.item_size() as u64 * self.dims[0] as u64
+        4 + self.dims.len() as u64 * 4
+            + self.item_size() as u64 * self.dims[0] as u64
     }
 }
 
@@ -79,6 +80,12 @@ impl<R: Read + Seek> IdxReader<R> {
         self.reader.seek(std::io::SeekFrom::Start(new_pos))?;
         self.file_pos = new_pos;
         self.reader.read_exact(buf).map_err(IdxReaderError::from)
+    }
+
+    pub fn reset(&mut self) -> IdxReaderResult<()> {
+        self.reader.seek(std::io::SeekFrom::Start(4 + self.dims.len() as u64 * 4))?;
+        self.file_pos = 4 + self.dims.len() as u64 * 4;
+        Ok(())
     }
 }
 
